@@ -83,6 +83,9 @@ internal sealed partial class MainWindow : Window, IPanelLayoutHost
         _viewModel.Documents.PropertyChanged += Documents_OnPropertyChanged;
         _viewModel.Explorer.NodeRevealed += Explorer_OnNodeRevealed;
         _viewModel.PanelHost = this;
+
+        InitializeNavigation();
+
         KeyDown += MainWindow_OnKeyDown;
         Closing += MainWindow_OnClosing;
         Opened += OnOpened;
