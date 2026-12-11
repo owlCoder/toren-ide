@@ -40,7 +40,7 @@ public sealed class RoslynRefactoringTests
     // ---- Extract Method ----
 
     [Test]
-    public async Task ExtractMethod_WithValuesFlowingIn_CreatesParametersAndAVoidMethod()
+    public async Task ExtractMethodWithValuesFlowingInCreatesParametersAndAVoidMethod()
     {
         const string code = """
             class C
@@ -66,7 +66,7 @@ public sealed class RoslynRefactoringTests
     }
 
     [Test]
-    public async Task ExtractMethod_WhenAValueIsUsedAfterwards_ReturnsIt()
+    public async Task ExtractMethodWhenAValueIsUsedAfterwardsReturnsIt()
     {
         const string code = """
             class C
@@ -91,7 +91,7 @@ public sealed class RoslynRefactoringTests
     }
 
     [Test]
-    public async Task ExtractMethod_ChangingAnOuterVariable_PassesItInAndAssignsTheResult()
+    public async Task ExtractMethodChangingAnOuterVariablePassesItInAndAssignsTheResult()
     {
         const string code = """
             class C
@@ -115,7 +115,7 @@ public sealed class RoslynRefactoringTests
     }
 
     [Test]
-    public async Task ExtractMethod_FromAStaticMethod_CreatesAStaticMethod()
+    public async Task ExtractMethodFromAStaticMethodCreatesAStaticMethod()
     {
         const string code = """
             class C
@@ -136,7 +136,7 @@ public sealed class RoslynRefactoringTests
     }
 
     [Test]
-    public async Task ExtractMethod_WithAReturnInTheSelection_IsRejected()
+    public async Task ExtractMethodWithAReturnInTheSelectionIsRejected()
     {
         const string code = """
             class C
@@ -157,7 +157,7 @@ public sealed class RoslynRefactoringTests
     }
 
     [Test]
-    public async Task ExtractMethod_WithAPartialStatementSelected_IsRejected()
+    public async Task ExtractMethodWithAPartialStatementSelectedIsRejected()
     {
         const string code = "class C { void Run() { int a = 1; int b = a + 1; } }";
         var (start, length) = Select(code, "a + 1", "a + 1");
@@ -168,7 +168,7 @@ public sealed class RoslynRefactoringTests
     }
 
     [Test]
-    public async Task ExtractMethod_WithAnInvalidOrTakenName_IsRejected()
+    public async Task ExtractMethodWithAnInvalidOrTakenNameIsRejected()
     {
         const string code = """
             class C
@@ -193,7 +193,7 @@ public sealed class RoslynRefactoringTests
     }
 
     [Test]
-    public async Task ExtractMethod_DoesNotChangeAnythingItself()
+    public async Task ExtractMethodDoesNotChangeAnythingItself()
     {
         const string code = "class C { void Run() { int a = 1; int b = a + 1; } }";
         var (start, length) = Select(code, "int b = a + 1;", "int b = a + 1;");
@@ -220,7 +220,7 @@ public sealed class RoslynRefactoringTests
         """;
 
     [Test]
-    public async Task GetMethodSignature_ReturnsTheCurrentParameters()
+    public async Task GetMethodSignatureReturnsTheCurrentParameters()
     {
         var result = await _refactoring.GetMethodSignatureAsync(Context((FilePath, Calculator)), Offset(Calculator, "Add"));
 
@@ -230,7 +230,7 @@ public sealed class RoslynRefactoringTests
     }
 
     [Test]
-    public async Task ChangeSignature_Reorder_UpdatesDeclarationAndEveryCall()
+    public async Task ChangeSignatureReorderUpdatesDeclarationAndEveryCall()
     {
         var result = await _refactoring.ChangeSignatureAsync(
             Context((FilePath, Calculator)), Offset(Calculator, "Add"), "int b, int a");
@@ -243,7 +243,7 @@ public sealed class RoslynRefactoringTests
     }
 
     [Test]
-    public async Task ChangeSignature_RemoveParameter_DropsItsArguments()
+    public async Task ChangeSignatureRemoveParameterDropsItsArguments()
     {
         var result = await _refactoring.ChangeSignatureAsync(
             Context((FilePath, Calculator)), Offset(Calculator, "Add"), "int a");
@@ -257,7 +257,7 @@ public sealed class RoslynRefactoringTests
     }
 
     [Test]
-    public async Task ChangeSignature_AddParameterWithDefault_InsertsTheDefaultAtCalls()
+    public async Task ChangeSignatureAddParameterWithDefaultInsertsTheDefaultAtCalls()
     {
         var result = await _refactoring.ChangeSignatureAsync(
             Context((FilePath, Calculator)), Offset(Calculator, "Add"), "int a, int b, int c = 5");
@@ -269,7 +269,7 @@ public sealed class RoslynRefactoringTests
     }
 
     [Test]
-    public async Task ChangeSignature_AddParameterWithoutDefault_InsertsDefaultKeyword()
+    public async Task ChangeSignatureAddParameterWithoutDefaultInsertsDefaultKeyword()
     {
         var result = await _refactoring.ChangeSignatureAsync(
             Context((FilePath, Calculator)), Offset(Calculator, "Add"), "int a, int b, string label");
@@ -279,7 +279,7 @@ public sealed class RoslynRefactoringTests
     }
 
     [Test]
-    public async Task ChangeSignature_UpdatesCallsInOtherDocuments()
+    public async Task ChangeSignatureUpdatesCallsInOtherDocuments()
     {
         const string other = "class User { int Test(Calc calc) => calc.Add(1, 2); }";
 
@@ -292,7 +292,7 @@ public sealed class RoslynRefactoringTests
     }
 
     [Test]
-    public async Task ChangeSignature_WithTheSameList_IsRejected()
+    public async Task ChangeSignatureWithTheSameListIsRejected()
     {
         var result = await _refactoring.ChangeSignatureAsync(
             Context((FilePath, Calculator)), Offset(Calculator, "Add"), "int a, int b");
@@ -301,7 +301,7 @@ public sealed class RoslynRefactoringTests
     }
 
     [Test]
-    public async Task ChangeSignature_WithAnInvalidList_IsRejected()
+    public async Task ChangeSignatureWithAnInvalidListIsRejected()
     {
         var result = await _refactoring.ChangeSignatureAsync(
             Context((FilePath, Calculator)), Offset(Calculator, "Add"), "int a b");
@@ -310,7 +310,7 @@ public sealed class RoslynRefactoringTests
     }
 
     [Test]
-    public async Task ChangeSignature_WithDuplicateNames_IsRejected()
+    public async Task ChangeSignatureWithDuplicateNamesIsRejected()
     {
         var result = await _refactoring.ChangeSignatureAsync(
             Context((FilePath, Calculator)), Offset(Calculator, "Add"), "int a, int a");
@@ -319,7 +319,7 @@ public sealed class RoslynRefactoringTests
     }
 
     [Test]
-    public async Task ChangeSignature_OfAVirtualMethod_IsRejected()
+    public async Task ChangeSignatureOfAVirtualMethodIsRejected()
     {
         const string code = "class A { public virtual void Run(int a) { } }";
 
@@ -330,7 +330,7 @@ public sealed class RoslynRefactoringTests
     }
 
     [Test]
-    public async Task ChangeSignature_OfAnInterfaceImplementation_IsRejected()
+    public async Task ChangeSignatureOfAnInterfaceImplementationIsRejected()
     {
         const string code = """
             interface IRunner { void Run(int a); }
@@ -344,7 +344,7 @@ public sealed class RoslynRefactoringTests
     }
 
     [Test]
-    public async Task ChangeSignature_WithNestedCalls_IsRejectedInsteadOfProducingBrokenCode()
+    public async Task ChangeSignatureWithNestedCallsIsRejectedInsteadOfProducingBrokenCode()
     {
         const string code = """
             class C
@@ -361,7 +361,7 @@ public sealed class RoslynRefactoringTests
     }
 
     [Test]
-    public async Task ChangeSignature_OffAMethodName_ReportsWhy()
+    public async Task ChangeSignatureOffAMethodNameReportsWhy()
     {
         var result = await _refactoring.GetMethodSignatureAsync(Context((FilePath, Calculator)), Offset(Calculator, "class"));
 
@@ -374,7 +374,7 @@ public sealed class RoslynRefactoringTests
 public sealed class CSharpFileChangeTests
 {
     [Test]
-    public void ApplyTo_AppliesEveryEditAgainstTheOriginalOffsets()
+    public void ApplyToAppliesEveryEditAgainstTheOriginalOffsets()
     {
         var change = new CSharpFileChange("/a.cs", [new CSharpTextEdit("",0, 1, "X"), new CSharpTextEdit("",4, 0, "!")]);
 
@@ -382,7 +382,7 @@ public sealed class CSharpFileChangeTests
     }
 
     [Test]
-    public void ApplyTo_WithOverlappingEdits_Throws()
+    public void ApplyToWithOverlappingEditsThrows()
     {
         var change = new CSharpFileChange("/a.cs", [new CSharpTextEdit("",0, 3, "X"), new CSharpTextEdit("",2, 1, "Y")]);
 
@@ -390,7 +390,7 @@ public sealed class CSharpFileChangeTests
     }
 
     [Test]
-    public void ApplyTo_WithAnEditOutsideTheText_Throws()
+    public void ApplyToWithAnEditOutsideTheTextThrows()
     {
         var change = new CSharpFileChange("/a.cs", [new CSharpTextEdit("",5, 10, "X")]);
 
@@ -402,13 +402,13 @@ public sealed class CSharpFileChangeTests
 public sealed class LineDiffTests
 {
     [Test]
-    public void IdenticalTexts_HaveNoDiff()
+    public void IdenticalTextsHaveNoDiff()
     {
         Assert.That(LineDiff.Compute("a\nb\nc", "a\nb\nc"), Is.Empty);
     }
 
     [Test]
-    public void ChangedLine_IsShownAsRemovedAndAddedWithContext()
+    public void ChangedLineIsShownAsRemovedAndAddedWithContext()
     {
         var diff = LineDiff.Compute("a\nb\nc", "a\nB\nc");
 
@@ -421,7 +421,7 @@ public sealed class LineDiffTests
     }
 
     [Test]
-    public void InsertedLines_AreOnlyAdded()
+    public void InsertedLinesAreOnlyAdded()
     {
         var diff = LineDiff.Compute("a\nc", "a\nb\nc");
 
@@ -430,7 +430,7 @@ public sealed class LineDiffTests
     }
 
     [Test]
-    public void ChangesFarApart_AreSeparatedByAGap()
+    public void ChangesFarApartAreSeparatedByAGap()
     {
         var oldText = string.Join("\n", Enumerable.Range(1, 30).Select(number => $"line{number}"));
         var newText = oldText.Replace("line2", "CHANGED2").Replace("line29", "CHANGED29");
@@ -442,7 +442,7 @@ public sealed class LineDiffTests
     }
 
     [Test]
-    public void WindowsAndUnixLineEndings_AreTreatedAsTheSame()
+    public void WindowsAndUnixLineEndingsAreTreatedAsTheSame()
     {
         Assert.That(LineDiff.Compute("a\r\nb", "a\nb"), Is.Empty);
     }

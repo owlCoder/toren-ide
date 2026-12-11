@@ -103,7 +103,7 @@ public sealed class RoslynCSharpRefactoringService(ICSharpNavigationService navi
 
         var model = roslynContext.SemanticModel;
         var control = model.AnalyzeControlFlow(first, last);
-        if (!control.Succeeded)
+        if (control is null || !control.Succeeded)
         {
             return CSharpRefactoringResult.Failure("The selection could not be analyzed.");
         }
@@ -114,7 +114,7 @@ public sealed class RoslynCSharpRefactoringService(ICSharpNavigationService navi
         }
 
         var data = model.AnalyzeDataFlow(first, last);
-        if (!data.Succeeded)
+        if (data is null || !data.Succeeded)
         {
             return CSharpRefactoringResult.Failure("The selection could not be analyzed.");
         }
@@ -227,8 +227,8 @@ public sealed class RoslynCSharpRefactoringService(ICSharpNavigationService navi
 
         var edits = new[]
         {
-            new CSharpTextEdit("", first.SpanStart, last.Span.End - first.SpanStart, callStatement),
-            new CSharpTextEdit("", method.Span.End, 0, newMethod.ToString()),
+            new CSharpTextEdit("",first.SpanStart, last.Span.End - first.SpanStart, callStatement),
+            new CSharpTextEdit("",method.Span.End, 0, newMethod.ToString()),
         };
         return CSharpRefactoringResult.Success(
             [new CSharpFileChange(roslynContext.ActiveTree.FilePath, edits)],
@@ -474,7 +474,7 @@ public sealed class RoslynCSharpRefactoringService(ICSharpNavigationService navi
             var length = list.CloseParenToken.SpanStart - start;
             if (!sourceText.ToString(new TextSpan(start, length)).Equals(arguments, StringComparison.Ordinal))
             {
-                AddEdit(edits, path, new CSharpTextEdit("",start, length, arguments));
+                AddEdit(edits, path, new CSharpTextEdit("", start, length, arguments));
             }
         }
 
