@@ -56,10 +56,16 @@ public sealed partial class DocumentHostViewModel(ITextDocumentStore documentSto
         }
     }
 
+    public Task<Result<OpenDocumentViewModel>> OpenAsync(
+        string path,
+        CancellationToken cancellationToken = default) =>
+        OpenAsync(path, preview: false, cancellationToken);
+
+    /// <param name="preview">Opens the file in the reusable preview tab instead of a regular tab.</param>
     public async Task<Result<OpenDocumentViewModel>> OpenAsync(
         string path,
-        CancellationToken cancellationToken = default,
-        bool preview = false)
+        bool preview,
+        CancellationToken cancellationToken = default)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(path);
         cancellationToken.ThrowIfCancellationRequested();

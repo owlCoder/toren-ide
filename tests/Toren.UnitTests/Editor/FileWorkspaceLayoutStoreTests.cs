@@ -30,7 +30,7 @@ public sealed class FileWorkspaceLayoutStoreTests
     private static string Workspace(string name) => Path.Combine(Path.GetTempPath(), "toren-tests", name);
 
     [Test]
-    public async Task Load_WhenNothingWasSaved_ReturnsDefault()
+    public async Task LoadWhenNothingWasSavedReturnsDefault()
     {
         var loaded = await _store.LoadAsync(Workspace("never-saved"));
 
@@ -40,7 +40,7 @@ public sealed class FileWorkspaceLayoutStoreTests
     }
 
     [Test]
-    public async Task SaveThenLoad_RoundTripsEveryField()
+    public async Task SaveThenLoadRoundTripsEveryField()
     {
         var workspace = Workspace("round-trip");
         var layout = new WorkspaceLayoutState(
@@ -78,7 +78,7 @@ public sealed class FileWorkspaceLayoutStoreTests
     }
 
     [Test]
-    public async Task Save_WithInvalidRatio_Fails()
+    public async Task SaveWithInvalidRatioFails()
     {
         var saved = await _store.SaveAsync(Workspace("bad"), new WorkspaceLayoutState(SplitRatio: 2));
 
@@ -86,7 +86,7 @@ public sealed class FileWorkspaceLayoutStoreTests
     }
 
     [Test]
-    public async Task Load_WithCorruptedFile_FailsInsteadOfThrowing()
+    public async Task LoadWithCorruptedFileFailsInsteadOfThrowing()
     {
         var workspace = Workspace("corrupt");
         await _store.SaveAsync(workspace, new WorkspaceLayoutState(SidebarWidth: 300));
@@ -101,7 +101,7 @@ public sealed class FileWorkspaceLayoutStoreTests
     }
 
     [Test]
-    public async Task Save_LeavesNoTemporaryFilesBehind()
+    public async Task SaveLeavesNoTemporaryFilesBehind()
     {
         await _store.SaveAsync(Workspace("clean"), new WorkspaceLayoutState(SidebarWidth: 300));
 

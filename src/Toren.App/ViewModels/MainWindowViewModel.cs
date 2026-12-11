@@ -216,13 +216,18 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
         }
     }
 
+    public Task OpenDocumentAsync(
+        WorkspaceNodeViewModel node,
+        CancellationToken cancellationToken = default) =>
+        OpenDocumentAsync(node, preview: false, cancellationToken);
+
     /// <param name="preview">
     /// Opens the file in the reusable preview tab (single click in Explorer); false opens a regular tab.
     /// </param>
     public async Task OpenDocumentAsync(
         WorkspaceNodeViewModel node,
-        CancellationToken cancellationToken = default,
-        bool preview = false)
+        bool preview,
+        CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(node);
         if (node.IsPlaceholder
@@ -231,7 +236,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
             return;
         }
 
-        var opened = await Documents.OpenAsync(node.Node.Path, cancellationToken, preview).ConfigureAwait(true);
+        var opened = await Documents.OpenAsync(node.Node.Path, preview, cancellationToken).ConfigureAwait(true);
         if (!opened.IsSuccess)
         {
             StatusText = opened.Error.Message;

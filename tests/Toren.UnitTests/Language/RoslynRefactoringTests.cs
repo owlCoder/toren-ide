@@ -157,14 +157,16 @@ public sealed class RoslynRefactoringTests
     }
 
     [Test]
-    public async Task ExtractMethodWithAPartialStatementSelectedIsRejected()
+    public async Task ExtractMethodWithAPartialStatementSelectedIsWidenedToTheWholeStatement()
     {
         const string code = "class C { void Run() { int a = 1; int b = a + 1; } }";
         var (start, length) = Select(code, "a + 1", "a + 1");
 
         var result = await _refactoring.ExtractMethodAsync(Context((FilePath, code)), start, length, "Compute");
 
-        Assert.That(result.IsSuccess, Is.False);
+        Assert.That(result.IsSuccess, Is.True, result.Error);
+        Assert.That(Apply(result, FilePath, code), Does.Contain("Compute(a);"));
+        Assert.That(result.Warnings.Any(warning => warning.Contains("extended")), Is.True);
     }
 
     [Test]
@@ -432,8 +434,11 @@ public sealed class LineDiffTests
     [Test]
     public void ChangesFarApartAreSeparatedByAGap()
     {
-        var oldText = string.Join("\n", Enumerable.Range(1, 30).Select(number => $"line{number}"));
-        var newText = oldText.Replace("line2", "CHANGED2").Replace("line29", "CHANGED29");
+        var lines = Enumerable.Range(1, 30).Select(number => $"line{number}").ToArray();
+        var oldText = string.Join("\n", lines);
+        lines[1] = "CHANGED2";
+        lines[28] = "CHANGED29";
+        var newText = string.Join("\n", lines);
 
         var diff = LineDiff.Compute(oldText, newText);
 

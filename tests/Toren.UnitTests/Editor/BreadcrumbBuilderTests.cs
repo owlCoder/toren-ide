@@ -8,6 +8,10 @@ namespace Toren.UnitTests.Editor;
 public sealed class BreadcrumbBuilderTests
 {
     private static readonly string Root = Path.Combine(Path.GetTempPath(), "toren-tests", "ws");
+    private static readonly string[] InsideWorkspaceNames = ["ws", "src", "Services", "Parser.cs"];
+    private static readonly string[] OutsideWorkspaceNames = ["other", "Notes.md"];
+    private static readonly string[] WithoutRootNames = ["src", "Program.cs"];
+    private static readonly string[] SiblingPrefixNames = ["ws-extra", "File.cs"];
 
     [Test]
     public void DocumentInsideWorkspaceProducesRootFoldersAndFile()
@@ -16,7 +20,7 @@ public sealed class BreadcrumbBuilderTests
 
         var segments = BreadcrumbBuilder.Build(document, Root);
 
-        Assert.That(segments.Select(segment => segment.Name), Is.EqualTo(new[] { "ws", "src", "Services", "Parser.cs" }));
+        Assert.That(segments.Select(segment => segment.Name), Is.EqualTo(InsideWorkspaceNames));
         Assert.That(segments[0].Path, Is.EqualTo(Root));
         Assert.That(segments[^1].Path, Is.EqualTo(document));
     }
@@ -37,7 +41,7 @@ public sealed class BreadcrumbBuilderTests
 
         var segments = BreadcrumbBuilder.Build(document, Root);
 
-        Assert.That(segments.Select(segment => segment.Name), Is.EqualTo(new[] { "other", "Notes.md" }));
+        Assert.That(segments.Select(segment => segment.Name), Is.EqualTo(OutsideWorkspaceNames));
     }
 
     [Test]
@@ -47,16 +51,17 @@ public sealed class BreadcrumbBuilderTests
 
         var segments = BreadcrumbBuilder.Build(document, null);
 
-        Assert.That(segments.Select(segment => segment.Name), Is.EqualTo(new[] { "src", "Program.cs" }));
+        Assert.That(segments.Select(segment => segment.Name), Is.EqualTo(WithoutRootNames));
     }
 
     [Test]
     public void SiblingFolderWithSamePrefixIsNotInsideWorkspace()
     {
+        // "ws-extra" starts with "ws" but is a different folder.
         var document = Path.Combine(Path.GetTempPath(), "toren-tests", "ws-extra", "File.cs");
 
         var segments = BreadcrumbBuilder.Build(document, Root);
 
-        Assert.That(segments.Select(segment => segment.Name), Is.EqualTo(new[] { "ws-extra", "File.cs" }));
+        Assert.That(segments.Select(segment => segment.Name), Is.EqualTo(SiblingPrefixNames));
     }
 }

@@ -20,7 +20,7 @@ public sealed class FolderSemanticContextProvider : ICSharpSemanticContextProvid
             ? StringComparer.OrdinalIgnoreCase
             : StringComparer.Ordinal;
 
-    private static readonly IReadOnlyList<string> FrameworkReferences = LoadFrameworkReferences();
+    private static readonly string[] FrameworkReferences = LoadFrameworkReferences();
 
     public Task<CSharpSemanticContext?> CreateAsync(
         string? workspaceRoot,
@@ -124,7 +124,7 @@ public sealed class FolderSemanticContextProvider : ICSharpSemanticContextProvid
     }
 
     /// <summary>The framework assemblies of the running application (not Avalonia, Roslyn and the like).</summary>
-    private static IReadOnlyList<string> LoadFrameworkReferences()
+    private static string[] LoadFrameworkReferences()
     {
         var frameworkDirectory = Path.GetDirectoryName(typeof(object).Assembly.Location);
         if (string.IsNullOrEmpty(frameworkDirectory)

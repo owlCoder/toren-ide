@@ -10,6 +10,11 @@ public sealed class RoslynNavigationTests
     private const string FilePath = "/work/Sample.cs";
 
     private static readonly string[] CoreLibrary = [typeof(object).Assembly.Location];
+    private static readonly int[] DeclarationAndTwoCallLines = [3, 4, 4];
+    private static readonly int[] DeclarationAndCallOnALines = [1, 3];
+    private static readonly string[] ShapeImplementers = ["Circle", "Square"];
+    private static readonly int[] ImplementationLines = [2, 3];
+    private static readonly string[] AnimalDescendants = ["Dog", "Puppy"];
 
     private readonly RoslynCSharpNavigationService _navigation = new();
     private readonly RoslynCSharpSignatureHelpService _signatureHelp = new();
@@ -27,7 +32,7 @@ public sealed class RoslynNavigationTests
     // ---- Find All References ----
 
     [Test]
-    public async Task FindReferences_ReturnsDeclarationAndEveryCall()
+    public async Task FindReferencesReturnsDeclarationAndEveryCall()
     {
         const string code = """
             class Greeter
@@ -39,12 +44,12 @@ public sealed class RoslynNavigationTests
 
         var references = await _navigation.FindReferencesAsync(Context(code), Offset(code, "Hello"));
 
-        Assert.That(references.Select(reference => reference.Location.Line), Is.EqualTo(new[] { 3, 4, 4 }));
+        Assert.That(references.Select(reference => reference.Location.Line), Is.EqualTo(DeclarationAndTwoCallLines));
         Assert.That(references.All(reference => reference.Location.FilePath == FilePath), Is.True);
     }
 
     [Test]
-    public async Task FindReferences_WorksWhenTheCaretIsRightAfterTheName()
+    public async Task FindReferencesWorksWhenTheCaretIsRightAfterTheName()
     {
         const string code = "class A { int Count; int Get() => Count; }";
 
@@ -54,7 +59,7 @@ public sealed class RoslynNavigationTests
     }
 
     [Test]
-    public async Task FindReferences_DoesNotMixUpSymbolsWithTheSameName()
+    public async Task FindReferencesDoesNotMixUpSymbolsWithTheSameName()
     {
         const string code = """
             class A { public void Run() { } }
@@ -66,11 +71,11 @@ public sealed class RoslynNavigationTests
 
         // The declaration in A and the call on "a" only.
         Assert.That(references, Has.Count.EqualTo(2));
-        Assert.That(references.Select(reference => reference.Location.Line), Is.EqualTo(new[] { 1, 3 }));
+        Assert.That(references.Select(reference => reference.Location.Line), Is.EqualTo(DeclarationAndCallOnALines));
     }
 
     [Test]
-    public async Task FindReferences_OnWhitespace_ReturnsNothing()
+    public async Task FindReferencesOnWhitespaceReturnsNothing()
     {
         const string code = "class A { }";
 
@@ -82,7 +87,7 @@ public sealed class RoslynNavigationTests
     // ---- Go to Implementation ----
 
     [Test]
-    public async Task FindImplementations_OfAnInterface_ReturnsImplementingTypes()
+    public async Task FindImplementationsOfAnInterfaceReturnsImplementingTypes()
     {
         const string code = """
             interface IShape { double Area(); }
@@ -93,11 +98,11 @@ public sealed class RoslynNavigationTests
 
         var implementations = await _navigation.FindImplementationsAsync(Context(code), Offset(code, "IShape"));
 
-        Assert.That(implementations.Select(symbol => symbol.Name), Is.EquivalentTo(new[] { "Circle", "Square" }));
+        Assert.That(implementations.Select(symbol => symbol.Name), Is.EquivalentTo(ShapeImplementers));
     }
 
     [Test]
-    public async Task FindImplementations_OfAnInterfaceMember_ReturnsTheImplementingMembers()
+    public async Task FindImplementationsOfAnInterfaceMemberReturnsTheImplementingMembers()
     {
         const string code = """
             interface IShape { double Area(); }
@@ -107,12 +112,12 @@ public sealed class RoslynNavigationTests
 
         var implementations = await _navigation.FindImplementationsAsync(Context(code), Offset(code, "Area"));
 
-        Assert.That(implementations.Select(symbol => symbol.ContainerName), Is.EquivalentTo(new[] { "Circle", "Square" }));
-        Assert.That(implementations.Select(symbol => symbol.Location.Line), Is.EqualTo(new[] { 2, 3 }));
+        Assert.That(implementations.Select(symbol => symbol.ContainerName), Is.EquivalentTo(ShapeImplementers));
+        Assert.That(implementations.Select(symbol => symbol.Location.Line), Is.EqualTo(ImplementationLines));
     }
 
     [Test]
-    public async Task FindImplementations_OfAVirtualMethod_ReturnsOverrides()
+    public async Task FindImplementationsOfAVirtualMethodReturnsOverrides()
     {
         const string code = """
             class Base { public virtual void Run() { } }
@@ -127,7 +132,7 @@ public sealed class RoslynNavigationTests
     }
 
     [Test]
-    public async Task FindImplementations_OfABaseClass_ReturnsDerivedTypes()
+    public async Task FindImplementationsOfABaseClassReturnsDerivedTypes()
     {
         const string code = """
             class Animal { }
@@ -137,11 +142,11 @@ public sealed class RoslynNavigationTests
 
         var implementations = await _navigation.FindImplementationsAsync(Context(code), Offset(code, "Animal"));
 
-        Assert.That(implementations.Select(symbol => symbol.Name), Is.EquivalentTo(new[] { "Dog", "Puppy" }));
+        Assert.That(implementations.Select(symbol => symbol.Name), Is.EquivalentTo(AnimalDescendants));
     }
 
     [Test]
-    public async Task FindImplementations_OfAPlainMethod_ReturnsNothing()
+    public async Task FindImplementationsOfAPlainMethodReturnsNothing()
     {
         const string code = "class A { void Run() { } }";
 
@@ -153,7 +158,7 @@ public sealed class RoslynNavigationTests
     // ---- Signature help ----
 
     [Test]
-    public async Task SignatureHelp_ListsOverloadsAndTheActiveParameter()
+    public async Task SignatureHelpListsOverloadsAndTheActiveParameter()
     {
         const string code = """
             class C
@@ -173,7 +178,7 @@ public sealed class RoslynNavigationTests
     }
 
     [Test]
-    public async Task SignatureHelp_RightAfterTheOpeningParenthesis_StartsAtTheFirstParameter()
+    public async Task SignatureHelpRightAfterTheOpeningParenthesisStartsAtTheFirstParameter()
     {
         const string code = "class C { void M(int a, int b) { } void Test() { M(); } }";
 
@@ -184,7 +189,7 @@ public sealed class RoslynNavigationTests
     }
 
     [Test]
-    public async Task SignatureHelp_ForAConstructor_ListsConstructors()
+    public async Task SignatureHelpForAConstructorListsConstructors()
     {
         const string code = """
             class P
@@ -203,7 +208,7 @@ public sealed class RoslynNavigationTests
     }
 
     [Test]
-    public async Task SignatureHelp_UsesTheInnermostCall()
+    public async Task SignatureHelpUsesTheInnermostCall()
     {
         const string code = """
             class C
@@ -222,7 +227,7 @@ public sealed class RoslynNavigationTests
     }
 
     [Test]
-    public async Task SignatureHelp_OutsideACall_ReturnsNull()
+    public async Task SignatureHelpOutsideACallReturnsNull()
     {
         const string code = "class C { void M(int a) { } void Test() { M(1); } }";
 

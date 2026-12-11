@@ -23,6 +23,13 @@ public sealed class DocumentHostViewModelTests
 {
     private DocumentHostViewModel _host = null!;
 
+    private static readonly string[] PreviewReplacedTitles = ["b.cs"];
+    private static readonly string[] PreviewKeptTitles = ["a.cs", "b.cs"];
+    private static readonly string[] PinnedCTitles = ["c.cs", "a.cs", "b.cs"];
+    private static readonly string[] PinnedCAndBTitles = ["c.cs", "b.cs", "a.cs"];
+    private static readonly string[] UnpinnedCTitles = ["b.cs", "c.cs", "a.cs"];
+    private static readonly string[] WorkspaceRootBreadcrumbs = ["toren-tests", "docs", "a.cs"];
+
     [SetUp]
     public void SetUp() => _host = new DocumentHostViewModel(new FakeTextDocumentStore());
 
@@ -40,7 +47,7 @@ public sealed class DocumentHostViewModelTests
     // ---- opening, preview ----
 
     [Test]
-    public async Task Open_ActivatesTheDocumentInThePrimaryEditor()
+    public async Task OpenActivatesTheDocumentInThePrimaryEditor()
     {
         var a = await OpenAsync("a.cs");
 
@@ -64,7 +71,7 @@ public sealed class DocumentHostViewModelTests
         await OpenAsync("a.cs", preview: true);
         await OpenAsync("b.cs", preview: true);
 
-        Assert.That(Titles, Is.EqualTo(new[] { "b.cs" }));
+        Assert.That(Titles, Is.EqualTo(PreviewReplacedTitles));
         Assert.That(_host.OpenDocuments[0].IsPreview, Is.True);
         Assert.That(_host.PrimaryDocument!.Title, Is.EqualTo("b.cs"));
     }
@@ -76,7 +83,7 @@ public sealed class DocumentHostViewModelTests
         await OpenAsync("a.cs");
         await OpenAsync("b.cs", preview: true);
 
-        Assert.That(Titles, Is.EqualTo(new[] { "a.cs", "b.cs" }));
+        Assert.That(Titles, Is.EqualTo(PreviewKeptTitles));
         Assert.That(_host.OpenDocuments[0].IsPreview, Is.False);
     }
 
@@ -101,13 +108,13 @@ public sealed class DocumentHostViewModelTests
         var c = await OpenAsync("c.cs");
 
         _host.SetPinned(c, true);
-        Assert.That(Titles, Is.EqualTo(new[] { "c.cs", "a.cs", "b.cs" }));
+        Assert.That(Titles, Is.EqualTo(PinnedCTitles));
 
         _host.SetPinned(_host.OpenDocuments[2], true); // b.cs
-        Assert.That(Titles, Is.EqualTo(new[] { "c.cs", "b.cs", "a.cs" }));
+        Assert.That(Titles, Is.EqualTo(PinnedCAndBTitles));
 
         _host.SetPinned(c, false);
-        Assert.That(Titles, Is.EqualTo(new[] { "b.cs", "c.cs", "a.cs" }));
+        Assert.That(Titles, Is.EqualTo(UnpinnedCTitles));
     }
 
     [Test]
@@ -135,7 +142,7 @@ public sealed class DocumentHostViewModelTests
     // ---- split ----
 
     [Test]
-    public void SetSplit_WithoutDocumentsDoesNothing()
+    public void SetSplitWithoutDocumentsDoesNothing()
     {
         _host.SetSplit(EditorSplitOrientation.Vertical);
 
@@ -171,7 +178,7 @@ public sealed class DocumentHostViewModelTests
     }
 
     [Test]
-    public async Task CloseSplit_KeepsTheDocumentOfTheFocusedEditor()
+    public async Task CloseSplitKeepsTheDocumentOfTheFocusedEditor()
     {
         var a = await OpenAsync("a.cs");
         var b = await OpenAsync("b.cs");
@@ -189,7 +196,7 @@ public sealed class DocumentHostViewModelTests
     }
 
     [Test]
-    public async Task ClosingTheDocumentOfTheSecondEditor_ShowsANeighbourThere()
+    public async Task ClosingTheDocumentOfTheSecondEditorShowsANeighbourThere()
     {
         await OpenAsync("a.cs");
         await OpenAsync("b.cs");
@@ -206,7 +213,7 @@ public sealed class DocumentHostViewModelTests
     }
 
     [Test]
-    public async Task ClosingTheLastDocument_ClosesTheSplit()
+    public async Task ClosingTheLastDocumentClosesTheSplit()
     {
         var a = await OpenAsync("a.cs");
         _host.SetSplit(EditorSplitOrientation.Vertical);
@@ -221,7 +228,7 @@ public sealed class DocumentHostViewModelTests
     // ---- layout ----
 
     [Test]
-    public async Task ApplyLayout_RestoresPinsAndSplit()
+    public async Task ApplyLayoutRestoresPinsAndSplit()
     {
         await OpenAsync("a.cs");
         var b = await OpenAsync("b.cs");
@@ -239,7 +246,7 @@ public sealed class DocumentHostViewModelTests
     }
 
     [Test]
-    public async Task ApplyLayout_WithNoSplit_ClosesAnExistingSplit()
+    public async Task ApplyLayoutWithNoSplitClosesAnExistingSplit()
     {
         await OpenAsync("a.cs");
         _host.SetSplit(EditorSplitOrientation.Horizontal);
@@ -252,13 +259,13 @@ public sealed class DocumentHostViewModelTests
     // ---- breadcrumbs ----
 
     [Test]
-    public async Task ChangingTheWorkspaceRoot_UpdatesBreadcrumbsOfOpenDocuments()
+    public async Task ChangingTheWorkspaceRootUpdatesBreadcrumbsOfOpenDocuments()
     {
         var a = await OpenAsync("a.cs");
 
         _host.WorkspaceRoot = Path.Combine(Path.GetTempPath(), "toren-tests");
 
-        Assert.That(a.Breadcrumbs.Select(segment => segment.Name), Is.EqualTo(new[] { "toren-tests", "docs", "a.cs" }));
+        Assert.That(a.Breadcrumbs.Select(segment => segment.Name), Is.EqualTo(WorkspaceRootBreadcrumbs));
     }
 }
 
@@ -269,13 +276,13 @@ public sealed class OpenDocumentViewModelTests
         new(new TextDocumentContent(Path.Combine(Path.GetTempPath(), "toren-tests", "x.cs"), text, default!));
 
     [Test]
-    public void NewDocument_IsNotDirty()
+    public void NewDocumentIsNotDirty()
     {
         Assert.That(Create().IsDirty, Is.False);
     }
 
     [Test]
-    public void ChangingTheText_MarksItDirtyAndMarkSavedClearsIt()
+    public void ChangingTheTextMarksItDirtyAndMarkSavedClearsIt()
     {
         var document = Create();
 
@@ -287,7 +294,7 @@ public sealed class OpenDocumentViewModelTests
     }
 
     [Test]
-    public void EditsMadeInTheSharedTextDocument_AreVisibleThroughText()
+    public void EditsMadeInTheSharedTextDocumentAreVisibleThroughText()
     {
         var document = Create("abc");
 
@@ -298,7 +305,7 @@ public sealed class OpenDocumentViewModelTests
     }
 
     [Test]
-    public async Task Text_CanBeReadFromABackgroundThread()
+    public async Task TextCanBeReadFromABackgroundThread()
     {
         // Regression: TextDocument.Text throws "Call from invalid thread" off the UI thread.
         var document = Create("abc");
